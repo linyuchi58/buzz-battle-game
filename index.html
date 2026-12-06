@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>🏟️ 搶答大擂台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<link rel="stylesheet" href="css/game.css?v=1.0">
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<!-- ================= 首頁 ================= -->
+<section id="home" class="screen active">
+  <div class="home-card">
+    <h1 class="logo"><span class="t">🏟️ 搶答大擂台</span><span class="sub">2～4 位同學同一台觸控螢幕，看誰最快拍對答案！</span></h1>
+
+    <div class="row"><span class="lbl">👥 人數</span>
+      <div class="chips" id="pc-chips">
+        <button class="chip big" data-n="2">2 人・拔河對決</button>
+        <button class="chip big" data-n="3">3 人・集星大賽</button>
+        <button class="chip big" data-n="4">4 人・集星大賽</button>
+      </div>
+    </div>
+    <div class="players-setup" id="players-setup"></div>
+
+    <div class="row"><span class="lbl">📚 題庫</span>
+      <div class="chips" id="bank-chips">
+        <button class="chip" data-bank="prime">🔢 質數挑戰（預設題庫）</button>
+        <button class="chip" data-bank="times">✖️ 九九乘法</button>
+        <button class="chip" data-bank="paste">📋 貼上自己的題目</button>
+      </div>
+      <span class="bank-info" id="bank-info"></span>
+    </div>
+    <div id="paste-box">
+      <textarea id="paste-text" placeholder="任務：尋找 10~29 的質數！&#10;正確：11, 13, 17, 19&#10;錯誤：12, 15, 21, 25&#10;&#10;任務：哪一個是哺乳類？&#10;正確：鯨魚, 蝙蝠&#10;錯誤：鯊魚, 企鵝, 青蛙"></textarea>
+      <div class="hint">💡 格式和「氣球拍拍」一樣：每題三行「任務／正確／錯誤」，答案用逗號分開。每次會抽 1 個正確 ＋ 3 個錯誤變成 4 選 1。</div>
+    </div>
+
+    <div class="row"><span class="lbl">❓ 題數</span>
+      <div class="chips" id="qn-chips"><button class="chip" data-v="5">5 題</button><button class="chip" data-v="10">10 題</button><button class="chip" data-v="15">15 題</button><button class="chip" data-v="20">20 題</button></div>
+      <span class="lbl" style="min-width:auto; margin-left:14px;">⏱️ 每題</span>
+      <div class="chips" id="qt-chips"><button class="chip" data-v="8">8 秒</button><button class="chip" data-v="10">10 秒</button><button class="chip" data-v="15">15 秒</button><button class="chip" data-v="20">20 秒</button></div>
+    </div>
+    <div class="row"><span class="lbl">⚙️ 設定</span>
+      <div class="toggles">
+        <button class="tog" id="tog-early">🏁 拉到底／集滿星星就提前獲勝</button>
+        <button class="tog" id="tog-sfx">🔊 音效</button>
+        <button class="tog" id="tog-music">🎵 背景音樂</button>
+        <button class="tog" id="tog-tts">🗣️ 唸題目</button>
+      </div>
+    </div>
+    <div class="start-row">
+      <button class="btn-ghost" id="btn-fs-home">⛶ 全螢幕</button>
+      <button class="btn-start" id="btn-start">▶️ 開始搶答</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 遊戲 ================= -->
+<section id="game" class="screen">
+  <div id="topbar">
+    <button class="hold-end" id="end-l"><span class="fill"></span>⏹ 結束<small>按住 1 秒</small></button>
+    <span class="pill" id="q-progress">第 1 / 10 題</span>
+    <div class="top-mid">
+      <div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" id="timer-fg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="0"/></svg><div class="num" id="timer-num">10</div></div>
+    </div>
+    <span class="pill" id="mode-pill">🪢 拔河對決</span>
+    <button class="icon-btn" id="btn-sfx" title="音效">🔊</button>
+    <button class="icon-btn" id="btn-music" title="背景音樂">🎵</button>
+    <button class="icon-btn" id="btn-fs" title="全螢幕／離開全螢幕">⛶</button>
+    <button class="hold-end" id="end-r"><span class="fill"></span>⏹ 結束<small>按住 1 秒</small></button>
+  </div>
+  <div id="qboard"><div class="sign" id="sign"><span class="qtag" id="qtag">第 1 題</span><div class="qtext" id="qtext">準備好了嗎？</div></div></div>
+  <div id="arena"><div class="arena-msg" id="arena-msg"></div></div>
+  <div id="panels"></div>
+</section>
+
+<!-- 就位 -->
+<div class="overlay" id="ready">
+  <h2 id="ready-title">請挑戰的同學站到自己的位置！</h2>
+  <div class="rsub">一人站一格，站好後按自己格子裡的「✋ 我站好了」</div>
+  <div class="r-row">
+    <button class="hold-end" id="ready-end-l"><span class="fill"></span>🏠 回首頁<small>按住 1 秒</small></button>
+    <button class="r-start" id="ready-start"><span class="fill"></span>👆 老師按住 1 秒：開始搶答</button>
+    <button class="r-auto" id="ready-auto"><span class="bx">✓</span>⚡ 全員站好就自動開始</button>
+    <button class="hold-end" id="ready-end-r"><span class="fill"></span>🏠 回首頁<small>按住 1 秒</small></button>
+  </div>
+  <div class="r-count" id="ready-count">已站好 0 / 2 人</div>
+  <div class="r-cols" id="ready-cols"></div>
+</div>
+<div class="overlay" id="countdown"><div class="cd" id="cd-num">3</div></div>
+<div class="overlay" id="podium">
+  <h2>🏆 頒獎典禮</h2>
+  <div class="pod-sub" id="pod-sub"></div>
+  <div class="pods" id="pods"></div>
+  <div class="pod-btns"><button class="again" id="btn-again">🔁 再玩一次</button><button class="home" id="btn-home">🏠 回首頁</button></div>
+</div>
+<div id="toast"></div>
+<div class="ver">搶答大擂台 v1.0</div>
+
+<script src="js/audio.js?v=1.0"></script>
+<script src="js/scene.js?v=1.0"></script>
+<script src="js/banks.js?v=1.0"></script>
+<script src="js/game.js?v=1.0"></script>
+</body>
+</html>
