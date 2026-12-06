@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
-<link rel="stylesheet" href="css/game.css?v=1.0">
+<link rel="stylesheet" href="css/game.css?v=1.1">
+<link rel="stylesheet" href="css/platform.css?v=1.1">
 </head>
 <body>
 <canvas id="bg"></canvas>
@@ -15,6 +16,7 @@
 <!-- ================= 首頁 ================= -->
 <section id="home" class="screen active">
   <div class="home-card">
+    <div class="home-top"><button class="btn-ghost sm" id="btn-board-home">🏆 排行榜</button><button class="btn-ghost sm" id="btn-teacher">👩‍🏫 教師後台</button></div>
     <h1 class="logo"><span class="t">🏟️ 搶答大擂台</span><span class="sub">2～4 位同學同一台觸控螢幕，看誰最快拍對答案！</span></h1>
 
     <div class="row"><span class="lbl">👥 人數</span>
@@ -28,11 +30,15 @@
 
     <div class="row"><span class="lbl">📚 題庫</span>
       <div class="chips" id="bank-chips">
-        <button class="chip" data-bank="prime">🔢 質數挑戰（預設題庫）</button>
+        <button class="chip" data-bank="code">☁️ 挑戰代碼</button>
         <button class="chip" data-bank="times">✖️ 九九乘法</button>
         <button class="chip" data-bank="paste">📋 貼上自己的題目</button>
       </div>
       <span class="bank-info" id="bank-info"></span>
+    </div>
+    <div id="code-box">
+      <div class="code-line"><span class="lbl2">🔑 代碼</span><input id="login-code" maxlength="5" inputmode="numeric" value="00000" autocomplete="off"><span id="code-status" class="code-status"></span></div>
+      <div id="recent-codes" class="recent-codes"></div>
     </div>
     <div id="paste-box">
       <textarea id="paste-text" placeholder="任務：尋找 10~29 的質數！&#10;正確：11, 13, 17, 19&#10;錯誤：12, 15, 21, 25&#10;&#10;任務：哪一個是哺乳類？&#10;正確：鯨魚, 蝙蝠&#10;錯誤：鯊魚, 企鵝, 青蛙"></textarea>
@@ -96,14 +102,63 @@
   <h2>🏆 頒獎典禮</h2>
   <div class="pod-sub" id="pod-sub"></div>
   <div class="pods" id="pods"></div>
-  <div class="pod-btns"><button class="again" id="btn-again">🔁 再玩一次</button><button class="home" id="btn-home">🏠 回首頁</button></div>
+  <div class="pod-upload" id="pod-upload"></div>
+  <div class="pod-btns"><button class="again" id="btn-again">🔁 再玩一次</button><button class="board" id="btn-board-pod">🏆 排行榜</button><button class="home" id="btn-home">🏠 回首頁</button></div>
 </div>
+<!-- ☁️ 雲端相關視窗 -->
+<div class="overlay pf-ov" id="conn-error-modal"><div class="pf-card warn">
+  <h2>⚠️ 雲端題庫連線受阻</h2>
+  <p class="pf-lead">（可能受網路或瀏覽器限制，請依下列 2 步排除）</p>
+  <div class="pf-steps">👉 <b>第 1 步</b>：重新整理網頁<br>👉 <b>第 2 步</b>：改用「無痕視窗」或點擊「新分頁開啟」</div>
+  <p id="conn-error-note" class="pf-err"></p>
+  <button type="button" class="pf-main" id="btn-conn-reload">🔄 重新整理網頁</button>
+  <button type="button" class="pf-sub" id="btn-conn-newtab">🚀 改用新分頁開啟</button>
+  <button type="button" class="pf-sub" data-close="conn-error-modal">返回</button>
+</div></div>
+<div class="overlay pf-ov" id="board-modal"><div class="pf-card wide">
+  <button type="button" class="pf-x" data-close="board-modal">✕</button>
+  <h2 id="board-title">🏆 排行榜</h2>
+  <div class="pf-tablewrap"><table class="pf-table"><thead><tr><th>名次</th><th>選手</th><th>分數</th><th>答對/答錯</th><th>最高連勝</th><th>名次稱號</th><th>時間</th></tr></thead><tbody id="board-tbody"></tbody></table></div>
+</div></div>
+<div class="overlay pf-ov" id="teacher-login-modal"><div class="pf-card">
+  <button type="button" class="pf-x" data-close="teacher-login-modal">✕</button>
+  <h2>👩‍🏫 教師後台</h2>
+  <p class="pf-lead">請輸入阿集老師核發的「教師專屬通行碼」</p>
+  <input id="teacher-pass-input" class="pf-input" type="password" autocomplete="off" placeholder="教師專屬通行碼">
+  <button type="button" class="pf-main" id="btn-teacher-next">🔓 下一步</button>
+</div></div>
+<div class="overlay pf-ov" id="teacher-room-modal"><div class="pf-card">
+  <button type="button" class="pf-x" data-close="teacher-room-modal">✕</button>
+  <h2>🗂 挑戰代碼</h2>
+  <div id="teacher-quota-banner" class="pf-banner"></div>
+  <div class="pf-tabs"><button type="button" id="rm-tab-create" class="on">✨ 建立新代碼</button><button type="button" id="rm-tab-maintain">🛠️ 維護現有代碼</button></div>
+  <div id="rm-create">
+    <label class="pf-lbl">5 位數代碼</label><input id="create-code" class="pf-input" inputmode="numeric" maxlength="5">
+    <div id="create-suggest" class="pf-chips"></div>
+    <label class="pf-lbl">設定管理密碼（自己記得就好）</label><input id="create-pin" class="pf-input" type="password" autocomplete="new-password">
+    <button type="button" id="btn-create-room" class="pf-main">✨ 建立代碼並進入後台</button>
+  </div>
+  <div id="rm-maintain" style="display:none">
+    <label class="pf-lbl">5 位數代碼</label><input id="maintain-code" class="pf-input" inputmode="numeric" maxlength="5">
+    <label class="pf-lbl">管理密碼 <small>（自己建立的代碼可以不填）</small></label><input id="maintain-pin" class="pf-input" type="password" autocomplete="off">
+    <button type="button" class="pf-main" id="btn-maintain-room">🔓 驗證並進入後台</button>
+  </div>
+</div></div>
+<div class="overlay pf-ov" id="admin-overlay"><div class="pf-card admin">
+  <button type="button" class="pf-x" data-close="admin-overlay">✕</button>
+  <h2 id="admin-title">⚙️ 管理後台</h2>
+  <div class="pf-tabs"><button type="button" data-atab="tasks" class="on">📝 題庫設定</button><button type="button" data-atab="records">📊 成績紀錄</button><button type="button" data-atab="diag">🩺 連線檢查</button></div>
+  <div id="admin-panel-tasks" class="pf-panel"></div>
+  <div id="admin-panel-records" class="pf-panel" style="display:none"></div>
+  <div id="admin-panel-diag" class="pf-panel" style="display:none"></div>
+</div></div>
 <div id="toast"></div>
-<div class="ver">搶答大擂台 v1.0</div>
+<div class="ver">搶答大擂台 v1.1</div>
 
-<script src="js/audio.js?v=1.0"></script>
-<script src="js/scene.js?v=1.0"></script>
-<script src="js/banks.js?v=1.0"></script>
-<script src="js/game.js?v=1.0"></script>
+<script src="js/audio.js?v=1.1"></script>
+<script src="js/scene.js?v=1.1"></script>
+<script src="js/banks.js?v=1.1"></script>
+<script src="js/platform.js?v=1.1"></script>
+<script src="js/game.js?v=1.1"></script>
 </body>
 </html>

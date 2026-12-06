@@ -61,45 +61,98 @@ const Scene = (() => {
     // 耳朵（畫在頭後面）
     c.save(); c.translate(0, hy);
     if (C.ear === 'round') { ellipse(c, -hr * 0.72, -hr * 0.72, hr * 0.3, hr * 0.3, C.body); ellipse(c, hr * 0.72, -hr * 0.72, hr * 0.3, hr * 0.3, C.body); ellipse(c, -hr * 0.72, -hr * 0.72, hr * 0.16, hr * 0.16, C.belly); ellipse(c, hr * 0.72, -hr * 0.72, hr * 0.16, hr * 0.16, C.belly); }
-    if (C.ear === 'long') { const w = Math.sin(t * 2.5) * 0.08; for (const sd of [-1, 1]) { c.save(); c.translate(sd * hr * 0.4, -hr * 0.75); c.rotate(sd * (0.18 + w)); ellipse(c, 0, -hr * 0.5, hr * 0.22, hr * 0.62, C.body); ellipse(c, 0, -hr * 0.45, hr * 0.11, hr * 0.48, C.belly); c.restore(); } }
+    if (C.ear === 'long') {
+      // 兔耳：開心時直直豎起來狂抖、暈的時候往兩邊垂下、被打到會往後彈
+      let base = 0.18, w = Math.sin(t * 2.5) * 0.08, len = 1;
+      if (mood === 'happy') { base = 0.05; w = Math.sin(t * 22) * 0.28; len = 1.15; }
+      else if (mood === 'dizzy') { base = 1.25; w = Math.sin(t * 3) * 0.12; len = 0.95; }
+      else if (mood === 'hit') { base = 0.55; w = Math.sin(t * 30) * 0.2; }
+      for (const sd of [-1, 1]) { c.save(); c.translate(sd * hr * 0.4, -hr * 0.75); c.rotate(sd * (base + w * sd)); ellipse(c, 0, -hr * 0.5 * len, hr * 0.22, hr * 0.62 * len, C.body); ellipse(c, 0, -hr * 0.45 * len, hr * 0.11, hr * 0.48 * len, C.belly); c.restore(); }
+    }
     if (C.ear === 'cat') { for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * hr * 0.88, -hr * 0.3); c.lineTo(sd * hr * 0.62, -hr * 1.18); c.lineTo(sd * hr * 0.15, -hr * 0.82); c.closePath(); c.fillStyle = C.body; c.fill(); c.beginPath(); c.moveTo(sd * hr * 0.72, -hr * 0.45); c.lineTo(sd * hr * 0.6, -hr * 0.98); c.lineTo(sd * hr * 0.32, -hr * 0.78); c.closePath(); c.fillStyle = '#ffd1dc'; c.fill(); } }
     if (C.ear === 'tuft') { for (let k = -1; k <= 1; k++) ellipse(c, k * hr * 0.15, -hr * 1.0, hr * 0.08, hr * 0.22, C.body, k * 0.4); }
     // 頭
     ellipse(c, 0, 0, hr, hr * 0.94, C.body);
     if (type === 'penguin') ellipse(c, 0, hr * 0.12, hr * 0.78, hr * 0.7, '#ffffff');
     if (type === 'frog') { for (const sd of [-1, 1]) { ellipse(c, sd * hr * 0.48, -hr * 0.78, hr * 0.3, hr * 0.28, C.body); } }
-    // 臉
-    const ex = hr * 0.38, eyY = type === 'frog' ? -hr * 0.78 : -hr * 0.05;
-    if (type === 'frog') for (const sd of [-1, 1]) ellipse(c, sd * hr * 0.48, eyY, hr * 0.2, hr * 0.2, '#fff');
-    const exx = type === 'frog' ? hr * 0.48 : ex;
+    // 臉（表情誇張版）
+    const big = type === 'bunny' ? 1.25 : 1.1;           // 兔兔的表情再更誇張一點
+    const eyY = type === 'frog' ? -hr * 0.78 : -hr * 0.05;
+    const exx = type === 'frog' ? hr * 0.48 : hr * 0.38;
+    const ink = '#2b2118';
+    if (type === 'frog') for (const sd of [-1, 1]) ellipse(c, sd * hr * 0.48, eyY, hr * 0.22, hr * 0.22, '#fff');
+    c.lineCap = 'round'; c.lineJoin = 'round';
     if (mood === 'happy') {
-      c.strokeStyle = '#2b2118'; c.lineWidth = Math.max(2, hr * 0.09); c.lineCap = 'round';
-      for (const sd of [-1, 1]) { c.beginPath(); c.arc(sd * exx, eyY + hr * 0.06, hr * 0.12, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
-    } else if (mood === 'dizzy' || mood === 'hit') {
-      c.strokeStyle = '#2b2118'; c.lineWidth = Math.max(2, hr * 0.07);
-      for (const sd of [-1, 1]) { c.save(); c.translate(sd * exx, eyY); c.rotate(t * 8 * sd); c.beginPath(); for (let a = 0; a < 9; a += 0.4) { const r = a * hr * 0.016; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.stroke(); c.restore(); }
+      // 「> <」瞇眼大笑
+      c.strokeStyle = ink; c.lineWidth = Math.max(2.5, hr * 0.1);
+      for (const sd of [-1, 1]) { const x0 = sd * exx; c.beginPath(); c.moveTo(x0 - sd * hr * 0.15 * big, eyY - hr * 0.12 * big); c.lineTo(x0 + sd * hr * 0.06, eyY); c.lineTo(x0 - sd * hr * 0.15 * big, eyY + hr * 0.12 * big); c.stroke(); }
+    } else if (mood === 'dizzy') {
+      c.strokeStyle = ink; c.lineWidth = Math.max(2, hr * 0.075);
+      for (const sd of [-1, 1]) { c.save(); c.translate(sd * exx, eyY); c.rotate(t * 9 * sd); c.beginPath(); for (let a = 0; a < 11; a += 0.35) { const r = a * hr * 0.016 * big; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.stroke(); c.restore(); }
+    } else if (mood === 'hit') {
+      // 嚇一跳：白眼大圓眼＋小黑點
+      for (const sd of [-1, 1]) { ellipse(c, sd * exx, eyY, hr * 0.17 * big, hr * 0.2 * big, '#fff'); c.strokeStyle = ink; c.lineWidth = Math.max(1.5, hr * 0.05); c.beginPath(); c.ellipse(sd * exx, eyY, hr * 0.17 * big, hr * 0.2 * big, 0, 0, Math.PI * 2); c.stroke(); ellipse(c, sd * exx, eyY, hr * 0.05, hr * 0.05, ink); }
     } else {
       const blink = (Math.sin(t * 1.3 + (o.seed || 0) * 3) > 0.985) ? 0.15 : 1;
-      for (const sd of [-1, 1]) { ellipse(c, sd * exx, eyY, hr * 0.1, hr * 0.13 * blink, '#2b2118'); if (blink > 0.5) ellipse(c, sd * exx + hr * 0.035, eyY - hr * 0.05, hr * 0.035, hr * 0.035, '#fff'); }
+      for (const sd of [-1, 1]) {
+        ellipse(c, sd * exx, eyY, hr * 0.12 * big, hr * 0.16 * big * blink, ink);
+        if (blink > 0.5) { ellipse(c, sd * exx + hr * 0.04, eyY - hr * 0.06, hr * 0.045 * big, hr * 0.045 * big, '#fff'); ellipse(c, sd * exx - hr * 0.035, eyY + hr * 0.06, hr * 0.022, hr * 0.022, '#fff'); }
+      }
     }
-    ellipse(c, -hr * 0.58, hr * 0.22, hr * 0.14, hr * 0.09, 'rgba(255,120,150,0.45)');
-    ellipse(c, hr * 0.58, hr * 0.22, hr * 0.14, hr * 0.09, 'rgba(255,120,150,0.45)');
+    // 腮紅：開心時變大變紅
+    const blushA = mood === 'happy' ? 0.85 : 0.45, blushS = mood === 'happy' ? 1.35 : 1;
+    ellipse(c, -hr * 0.6, hr * 0.24, hr * 0.15 * blushS, hr * 0.095 * blushS, `rgba(255,105,140,${blushA})`);
+    ellipse(c, hr * 0.6, hr * 0.24, hr * 0.15 * blushS, hr * 0.095 * blushS, `rgba(255,105,140,${blushA})`);
+    if (mood === 'happy') for (const sd of [-1, 1]) { c.strokeStyle = 'rgba(230,60,100,.6)'; c.lineWidth = 1.5; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(sd * hr * (0.5 + k * 0.08), hr * 0.2); c.lineTo(sd * hr * (0.47 + k * 0.08), hr * 0.3); c.stroke(); } }
+    // 嘴巴
+    const my = hr * 0.24;
     if (C.beak) {
-      c.fillStyle = '#ff9f1c'; c.beginPath(); c.moveTo(-hr * 0.14, hr * 0.12); c.lineTo(hr * 0.14, hr * 0.12); c.lineTo(0, hr * (mood === 'happy' ? 0.42 : 0.32)); c.closePath(); c.fill();
+      c.fillStyle = '#ff9f1c';
+      if (mood === 'happy' || mood === 'hit') {   // 張大嘴
+        const op = mood === 'happy' ? 0.28 + Math.abs(Math.sin(t * 16)) * 0.08 : 0.22;
+        c.beginPath(); c.moveTo(-hr * 0.17, hr * 0.1); c.lineTo(hr * 0.17, hr * 0.1); c.lineTo(0, hr * 0.02); c.closePath(); c.fill();
+        c.beginPath(); c.moveTo(-hr * 0.15, hr * 0.14); c.lineTo(hr * 0.15, hr * 0.14); c.lineTo(0, hr * (0.14 + op)); c.closePath(); c.fill();
+        ellipse(c, 0, hr * 0.15, hr * 0.1, hr * 0.035, '#c2410c');
+      } else { c.beginPath(); c.moveTo(-hr * 0.14, hr * 0.12); c.lineTo(hr * 0.14, hr * 0.12); c.lineTo(0, hr * 0.32); c.closePath(); c.fill(); }
     } else {
-      c.strokeStyle = '#2b2118'; c.lineWidth = Math.max(1.5, hr * 0.06); c.lineCap = 'round';
-      if (mood === 'happy') { c.fillStyle = '#e8505b'; c.beginPath(); c.arc(0, hr * 0.2, hr * 0.17, 0, Math.PI); c.fill(); }
-      else if (mood === 'dizzy' || mood === 'hit') { c.beginPath(); c.arc(0, hr * 0.34, hr * 0.1, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
-      else if (type === 'cat') { c.beginPath(); c.arc(-hr * 0.08, hr * 0.2, hr * 0.08, 0, Math.PI); c.arc(hr * 0.08, hr * 0.2, hr * 0.08, 0, Math.PI); c.stroke(); }
+      c.strokeStyle = ink; c.lineWidth = Math.max(1.8, hr * 0.065);
+      if (mood === 'happy') {
+        // 超大張嘴＋舌頭（兔兔還有大門牙）
+        const mw = hr * 0.27 * big, mh = hr * (0.3 + Math.abs(Math.sin(t * 16)) * 0.06) * big;
+        c.fillStyle = '#7a1f2b'; c.beginPath(); c.moveTo(-mw, my - hr * 0.08); c.quadraticCurveTo(0, my - hr * 0.02, mw, my - hr * 0.08); c.quadraticCurveTo(mw * 0.9, my + mh, 0, my + mh); c.quadraticCurveTo(-mw * 0.9, my + mh, -mw, my - hr * 0.08); c.fill();
+        ellipse(c, 0, my + mh * 0.7, mw * 0.55, mh * 0.3, '#ff7a90');
+        if (type === 'bunny') { c.fillStyle = '#fff'; c.fillRect(-hr * 0.1, my - hr * 0.075, hr * 0.095, hr * 0.12); c.fillRect(hr * 0.005, my - hr * 0.075, hr * 0.095, hr * 0.12); c.strokeStyle = '#e5d9cc'; c.lineWidth = 1; c.strokeRect(-hr * 0.1, my - hr * 0.075, hr * 0.095, hr * 0.12); c.strokeRect(hr * 0.005, my - hr * 0.075, hr * 0.095, hr * 0.12); }
+      } else if (mood === 'hit') {
+        ellipse(c, 0, my + hr * 0.08, hr * 0.1 * big, hr * 0.14 * big, '#7a1f2b');      // 嚇到「O」
+      } else if (mood === 'dizzy') {
+        c.beginPath(); for (let k = 0; k <= 8; k++) { const x = -hr * 0.22 + k * hr * 0.055; c.lineTo(x, my + hr * 0.06 + (k % 2 ? -1 : 1) * hr * 0.045); } c.stroke();   // 波浪嘴
+      } else if (type === 'cat') { c.beginPath(); c.arc(-hr * 0.08, hr * 0.2, hr * 0.08, 0, Math.PI); c.arc(hr * 0.08, hr * 0.2, hr * 0.08, 0, Math.PI); c.stroke(); }
       else if (type === 'frog') { c.beginPath(); c.arc(0, hr * 0.05, hr * 0.42, Math.PI * 0.2, Math.PI * 0.8); c.stroke(); }
+      else if (type === 'bunny') { c.beginPath(); c.moveTo(0, hr * 0.15); c.lineTo(0, hr * 0.22); c.stroke(); c.beginPath(); c.arc(-hr * 0.06, hr * 0.22, hr * 0.06, 0, Math.PI); c.arc(hr * 0.06, hr * 0.22, hr * 0.06, 0, Math.PI); c.stroke(); c.fillStyle = '#fff'; c.fillRect(-hr * 0.055, hr * 0.27, hr * 0.11, hr * 0.08); }
       else { c.beginPath(); c.arc(0, hr * 0.18, hr * 0.12, Math.PI * 0.15, Math.PI * 0.85); c.stroke(); }
-      if (type === 'bear') ellipse(c, 0, hr * 0.12, hr * 0.08, hr * 0.06, '#2b2118');
-      if (type === 'bunny') ellipse(c, 0, hr * 0.12, hr * 0.06, hr * 0.045, '#ff8fab');
+      if (type === 'bear') ellipse(c, 0, hr * 0.12, hr * 0.08, hr * 0.06, ink);
+      if (type === 'bunny') ellipse(c, 0, hr * 0.12, hr * 0.065, hr * 0.05, '#ff8fab');
+    }
+    // 汗滴／眼淚
+    if (mood === 'hit' || mood === 'dizzy') {
+      c.fillStyle = 'rgba(116,192,252,.95)';
+      const sx = hr * 0.78, sy = -hr * 0.45 + (mood === 'hit' ? Math.sin(t * 10) * hr * 0.04 : 0);
+      c.beginPath(); c.moveTo(sx, sy - hr * 0.2); c.quadraticCurveTo(sx + hr * 0.13, sy, sx, sy + hr * 0.06); c.quadraticCurveTo(sx - hr * 0.13, sy, sx, sy - hr * 0.2); c.fill();
+      if (type === 'bunny' && mood === 'hit') for (const sd of [-1, 1]) { const ty = (t * 3) % 1; ellipse(c, sd * exx, eyY + hr * (0.22 + ty * 0.5), hr * 0.04, hr * 0.07, 'rgba(116,192,252,.9)'); }
+    }
+    // 開心：頭上冒愛心／閃光
+    if (mood === 'happy') for (let k = 0; k < (type === 'bunny' ? 3 : 2); k++) {
+      const a = t * 2 + k * 2.2, hx = Math.cos(a) * hr * 1.05, hy2 = -hr * 1.05 - ((t * 0.9 + k * 0.33) % 1) * hr * 0.6;
+      drawHeart(c, hx, hy2, hr * (type === 'bunny' ? 0.22 : 0.17), '#ff5c8a');
     }
     // 暈眩星星
     if (mood === 'dizzy') for (let k = 0; k < 3; k++) { const a = t * 4 + k * 2.1; drawStar(c, Math.cos(a) * hr * 0.9, -hr * 1.1 + Math.sin(a) * hr * 0.2, hr * 0.14, '#ffd43b'); }
     c.restore();
     c.restore();
+  }
+  function drawHeart(c, x, y, r, fill) {
+    c.save(); c.translate(x, y); c.fillStyle = fill; c.beginPath(); c.moveTo(0, r * 0.35);
+    c.bezierCurveTo(-r * 1.2, -r * 0.5, -r * 0.4, -r * 1.3, 0, -r * 0.5); c.bezierCurveTo(r * 0.4, -r * 1.3, r * 1.2, -r * 0.5, 0, r * 0.35); c.fill(); c.restore();
   }
   function drawStar(c, x, y, r, fill) {
     c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
@@ -258,7 +311,7 @@ const Scene = (() => {
       const jy = st.jump > 0 ? -Math.sin((1 - st.jump) * Math.PI * 2) * p.size * 0.35 * Math.max(0, st.jump) : 0;
       const hx = st.hit > 0 ? Math.sin(st.hit * 40) * 6 * st.hit : 0;
       let mood = 'idle';
-      if (st.happy > 0) mood = 'happy'; else if (st.dizzy > 0 || st.frozen) mood = 'dizzy'; else if (st.hit > 0) mood = 'hit';
+      if (st.happy > 0) mood = 'happy'; else if (st.hit > 0) mood = 'hit'; else if (st.dizzy > 0 || st.frozen) mood = 'dizzy';
       let lean = 0;
       if (layout.mode === 'tug' && L.length === 2) lean = (i === 0 ? -1 : 1) * (0.12 + 0.05 * Math.sin(T * 6 + i));
       drawChar(c, p.type, p.x + hx, p.y + Math.min(0, jy), p.size, { t: T, mood, lean, scarf: p.color, seed: i * 1.7, squash: st.squash, pull: layout.mode === 'tug' });

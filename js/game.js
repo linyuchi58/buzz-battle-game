@@ -7,8 +7,9 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- 設定（記在這台電腦） ----------
-  const CFG = Object.assign({ n: 2, bank: 'prime', qn: 10, qt: 10, early: true, tts: false, chars: ['bear', 'bunny', 'cat', 'frog'], names: ['', '', '', ''], paste: '' },
+  const CFG = Object.assign({ n: 2, bank: 'code', code: '00000', qn: 10, qt: 10, early: true, tts: false, chars: ['bear', 'bunny', 'cat', 'frog'], names: ['', '', '', ''], paste: '' },
     (() => { try { return JSON.parse(localStorage.getItem('BZ_CFG') || '{}'); } catch (e) { return {}; } })());
+  if (CFG.bank === 'prime') CFG.bank = 'code';
   const saveCfg = () => { try { localStorage.setItem('BZ_CFG', JSON.stringify(CFG)); } catch (e) {} };
 
   function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms); }
@@ -57,6 +58,8 @@
     document.querySelectorAll('#qn-chips .chip').forEach(b => b.classList.toggle('on', +b.dataset.v === CFG.qn));
     document.querySelectorAll('#qt-chips .chip').forEach(b => b.classList.toggle('on', +b.dataset.v === CFG.qt));
     $('#paste-box').classList.toggle('show', CFG.bank === 'paste');
+    $('#code-box').classList.toggle('show', CFG.bank === 'code');
+    if (document.activeElement !== $('#login-code')) $('#login-code').value = CFG.code || '00000';
     $('#paste-text').value = CFG.paste || '';
     $('#tog-early').classList.toggle('on', CFG.early);
     $('#tog-sfx').classList.toggle('on', SFX.sfxOn);
@@ -83,7 +86,7 @@
     let info = '';
     if (CFG.bank === 'paste') { const b = Banks.parsePaste(CFG.paste); info = b.tasks.length ? `✅ 讀到 ${b.tasks.length} 題任務` : '⚠️ 還沒有題目'; }
     else if (CFG.bank === 'times') info = '2×2 到 9×9 隨機出題';
-    else info = `${Banks.PRIME.tasks.length} 種任務隨機組合`;
+    else info = '00000＝預設質數題庫；輸入老師給的代碼就會用老師的題目';
     $('#bank-info').textContent = info;
   }
   function bindHome() {
@@ -98,19 +101,59 @@
     $('#tog-tts').addEventListener('click', () => { CFG.tts = !CFG.tts; saveCfg(); renderHome(); });
     $('#btn-fs-home').addEventListener('click', toggleFs);
     $('#btn-start').addEventListener('click', startSession);
+    const ci = $('#login-code');
+    ci.addEventListener('input', () => { ci.value = ci.value.replace(/\D/g, '').slice(0, 5); if (ci.value.length === 5) { CFG.code = ci.value; saveCfg(); checkCode(ci.value); } else setCodeStatus('', ''); });
+    ci.addEventListener('focus', () => ci.select());
+    $('#btn-board-home').addEventListener('click', () => Platform.openBoard(CFG.bank === 'code' ? CFG.code : '00000'));
+    $('#btn-teacher').addEventListener('click', () => Platform.openTeacher());
+    Platform.loadRecentCodes($('#recent-codes'), (c) => { CFG.bank = 'code'; CFG.code = c; saveCfg(); renderHome(); $('#login-code').value = c; checkCode(c); });
+  }
+  // ---------- 代碼題庫 ----------
+  let roomCache = null;   // { code, res, at }
+  function setCodeStatus(cls, txt) { const el = $('#code-status'); el.className = 'code-status ' + cls; el.textContent = txt; }
+  async function checkCode(code) {
+    setCodeStatus('wait', '☁️ 讀取中…');
+    const res = await Platform.loadRoom(code);
+    if (($('#login-code').value || '') !== code) return res;
+    roomCache = { code, res, at: Date.now() };
+    if (res.ok) {
+      setCodeStatus('ok', res.isDefault ? '✅ 公開代碼：預設質數題庫' : `✅ ${res.bank.title}（${res.bank.tasks.length} 種題目）`);
+      if (res.bz && !res.isDefault) {   // 老師在後台設定的預設值
+        if ([2, 3, 4].includes(+res.bz.n)) CFG.n = +res.bz.n;
+        if (+res.bz.qn > 0) CFG.qn = +res.bz.qn;
+        if (+res.bz.qt > 0) CFG.qt = +res.bz.qt;
+        renderHome();
+      }
+    } else if (res.reason === 'bad-code') setCodeStatus('err', '❌ 挑戰代碼錯誤，請詢問老師');
+    else if (res.reason === 'no-backend') setCodeStatus('err', '⚠️ 雲端後台還沒設定好，目前只能用 00000');
+    else setCodeStatus('err', '⚠️ 連不到雲端題庫');
+    return res;
   }
 
   // ================= 遊戲狀態 =================
   let G = null;
-  function startSession() {
+  async function startSession() {
     SFX.init();
-    const r = Banks.questionsFor(CFG.bank, CFG.qn, CFG.paste);
+    let r;
+    if (CFG.bank === 'code') {
+      const code = (($('#login-code').value || '').replace(/\D/g, '') || '00000').padStart(5, '0').slice(0, 5);
+      $('#login-code').value = code; CFG.code = code; saveCfg();
+      let res = roomCache && roomCache.code === code && roomCache.res.ok && Date.now() - roomCache.at < 600000 ? roomCache.res : null;
+      if (!res) { const btn = $('#btn-start'); btn.disabled = true; btn.textContent = '☁️ 載入題庫…'; res = await checkCode(code); btn.disabled = false; btn.textContent = '▶️ 開始搶答'; }
+      if (!res.ok) {
+        if (res.reason === 'net') { Platform.showConnError('（無法連到雲端題庫，請依上面兩步驟排除）'); return; }
+        toast(res.reason === 'no-backend' ? '⚠️ 雲端後台還沒設定好，目前只能用 00000' : '❌ 挑戰代碼錯誤，請詢問老師');
+        $('#login-code').focus(); $('#login-code').select(); return;
+      }
+      r = { title: res.bank.title, list: Banks.buildQuestions(res.bank, CFG.qn), cloud: true, code };
+      Platform.markPlayed(code); Platform.rememberCode(code, res.bank.title);
+    } else r = Banks.questionsFor(CFG.bank, CFG.qn, CFG.paste);
     if (!r.list.length) { toast('⚠️ 題目讀不到，請檢查貼上的格式（任務／正確／錯誤）'); return; }
     if (CFG.bank === 'paste' && r.list.some(q => q.wrong.length < 1)) { toast('⚠️ 有些題目沒有錯誤答案，請在「錯誤：」後面加上選項'); return; }
     enterFs();
     G = {
-      n: CFG.n, qList: r.list, title: r.title, qi: 0, phase: 'ready', mode: CFG.n === 2 ? 'tug' : 'stars',
-      players: Array.from({ length: CFG.n }, (_, i) => ({ i, name: CFG.names[i] || `${CNAMES[i]}選手`, type: CFG.chars[i], color: COLORS[i], score: 0, correct: 0, wrong: 0, stars: 0, streak: 0, best: Infinity, frozenUntil: 0, wrongSet: new Set(), order: [] })),
+      n: CFG.n, qList: r.list, title: r.title, cloud: !!r.cloud, code: r.code || '', bankRes: r, qi: 0, phase: 'ready', mode: CFG.n === 2 ? 'tug' : 'stars',
+      players: Array.from({ length: CFG.n }, (_, i) => ({ i, name: CFG.names[i] || `${CNAMES[i]}選手`, type: CFG.chars[i], color: COLORS[i], score: 0, correct: 0, wrong: 0, stars: 0, streak: 0, maxStreak: 0, best: Infinity, frozenUntil: 0, wrongSet: new Set(), wrongQs: [], order: [] })),
     };
     G.target = G.mode === 'tug' ? Math.max(3, Math.round(G.qList.length / 2)) : Math.max(3, Math.ceil(G.qList.length / 2));
     G.tug = 0;
@@ -197,7 +240,7 @@
   // ---------- 倒數 ----------
   function beginCountdown() {
     overlay('ready', false);
-    G.phase = 'countdown';
+    G.phase = 'countdown'; G.uploaded = false; G.t0 = Date.now() + 3500;
     layoutScene();
     SFX.musicStart(124);
     const el = $('#cd-num'); overlay('countdown', true);
@@ -219,14 +262,18 @@
     $('#q-progress').textContent = `第 ${G.qi + 1} / ${G.qList.length} 題`;
     $('#qtag').textContent = q.tag || G.title;
     const sign = $('#sign'); sign.classList.remove('pop'); void sign.offsetWidth; sign.classList.add('pop');
-    $('#qtext').textContent = q.text;
+    $('#qtext').textContent = Platform.stripZy(q.text);
     const opts = [q.correct, ...q.wrong];
     G.players.forEach(p => {
       p.wrongSet = new Set(); p.frozenUntil = 0; p.el.classList.remove('frozen', 'win'); Scene.setFrozen(p.i, false);
       p.order = Banks.shuffle(opts);   // 每個人的選項順序不同，避免看旁邊同學按哪裡
       p.el.querySelectorAll('.ans').forEach((b, k) => {
         b.className = `ans o${k}`; b.style.visibility = k < p.order.length ? '' : 'hidden';
-        b.querySelector('.tx').textContent = p.order[k] != null ? p.order[k] : '';
+        const v = Platform.optView(p.order[k] != null ? p.order[k] : '');
+        b.classList.toggle('has-img', !!v.img);
+        const old = b.querySelector('img'); if (old) old.remove();
+        if (v.img) { const im = document.createElement('img'); im.src = v.img; im.alt = v.text; im.draggable = false; b.insertBefore(im, b.querySelector('.tx')); }
+        b.querySelector('.tx').textContent = v.text;
       });
     });
     fitAll();
@@ -276,6 +323,7 @@
     if (val === q.correct) win(i, now - G.qStart);
     else {
       p.wrongSet.add(val); p.wrong++; p.streak = 0;
+      const qt = Platform.stripZy(q.text); if (!p.wrongQs.includes(qt)) p.wrongQs.push(qt);
       p.el.querySelectorAll('.ans')[k].classList.add('wrong');
       SFX.play.wrong(); setTimeout(() => SFX.play.freeze(), 120);
       p.frozenUntil = now + 1500; p.el.classList.add('frozen'); Scene.setFrozen(i, true); Scene.dizzy(i, 1.5);
@@ -287,7 +335,7 @@
     G.phase = 'reveal'; clearInterval(tick); G.done = (G.done || 0) + 1;
     const p = G.players[i], q = G.qList[G.qi];
     const remFrac = Math.max(0, 1 - ms / G.qDur);
-    p.streak++;
+    p.streak++; p.maxStreak = Math.max(p.maxStreak, p.streak);
     const pts = 100 + Math.round(50 * remFrac) + Math.min(5, p.streak - 1) * 10;
     p.score += pts; p.correct++; p.stars++; p.best = Math.min(p.best, ms);
     if (G.mode === 'tug') { G.tug += i === 0 ? -1 : 1; Scene.setTug(G.tug / G.target); }
@@ -305,7 +353,7 @@
     if (G.mode === 'stars') setTimeout(() => SFX.play.star(), 250);
     // 朝其他人丟水球
     setTimeout(() => {
-      G.players.forEach(o => { if (o.i === i) return; SFX.play.throw(); Scene.throwAt(i, o.i, () => { SFX.play.splash(); Scene.dizzy(o.i, 0.9); }); });
+      G.players.forEach(o => { if (o.i === i) return; SFX.play.throw(); Scene.throwAt(i, o.i, () => { SFX.play.splash(); Scene.dizzy(o.i, 1.6); }); });
     }, 250);
     if (isEarlyWin()) { flashMsg(G.mode === 'tug' ? '🪢 拉過界線了！' : '⭐ 星星集滿了！'); }
     setTimeout(() => nextQuestion(false), 2300);
@@ -359,7 +407,26 @@
     $('#pod-sub').textContent = ranked.length > 1 && ranked[1].score === top.score && ranked[1].correct === top.correct ? `平手！一共比了 ${done} 題` : `恭喜 ${top.name} 拿下冠軍！一共比了 ${done} 題`;
     overlay('podium', true);
     SFX.play.fanfare();
+    G.ranked = ranked;
+    $('#btn-board-pod').style.display = G.cloud ? '' : 'none';
+    if (G.cloud && !G.uploaded) uploadResults(); else $('#pod-upload').textContent = G.cloud ? '' : '💡 這次用的是首頁題目（九九乘法／貼上的題目），成績不上傳雲端';
     domConfetti($('#podium'), 90);
+  }
+  async function uploadResults() {
+    const el = $('#pod-upload');
+    if (!Platform.ready()) { el.textContent = '💡 雲端後台還沒設定好，這次成績沒有上傳'; return; }
+    el.textContent = '☁️ 正在上傳成績…';
+    const modeTxt = G.mode === 'tug' ? '2人拔河' : `${G.n}人集星`;
+    const sec = Math.round((Date.now() - (G.t0 || Date.now())) / 1000);
+    const records = G.ranked.map(p => {
+      const wrongTxt = p.wrongQs.length ? p.wrongQs.slice(0, 6).join('、') : '全對無失誤';
+      const rankTxt = `${['🥇 冠軍', '🥈 亞軍', '🥉 季軍', '🎖️ 第4名'][Math.min(3, p.rank - 1)]}（${modeTxt}）`;
+      return { seatNo: '-', playerName: p.name, score: p.score, correctCount: p.correct, wrongCount: p.wrong, maxCombo: p.maxStreak, durationSeconds: sec,
+        rankTitle: `${rankTxt}||${G.title}||${wrongTxt}`, topicSummary: G.title, wrongDetails: wrongTxt };
+    });
+    const r = await Platform.uploadBatch(G.code, records);
+    if (r.ok) { G.uploaded = true; el.textContent = `✅ ${records.length} 位選手的成績已上傳到代碼 [${G.code}] 排行榜`; }
+    else { el.innerHTML = `⚠️ 成績還沒上傳（${r.msg}）<button type="button" id="btn-reupload">🔁 再上傳一次</button>`; $('#btn-reupload').addEventListener('click', uploadResults); }
   }
   function domConfetti(host, n) {
     host.querySelectorAll('.cf').forEach(e => e.remove());
@@ -388,9 +455,9 @@
   }
   function playAgain() {
     overlay('podium', false);
-    const r = Banks.questionsFor(CFG.bank, CFG.qn, CFG.paste);
+    const r = G.cloud && roomCache && roomCache.res.ok ? { list: Banks.buildQuestions(roomCache.res.bank, CFG.qn) } : Banks.questionsFor(CFG.bank, CFG.qn, CFG.paste);
     G.qList = r.list; G.qi = 0; G.tug = 0; G.done = 0; G.replay = true;
-    G.players.forEach(p => Object.assign(p, { score: 0, correct: 0, wrong: 0, stars: 0, streak: 0, best: Infinity }));
+    G.players.forEach(p => Object.assign(p, { score: 0, correct: 0, wrong: 0, stars: 0, streak: 0, maxStreak: 0, best: Infinity, wrongQs: [] }));
     Scene.clearPlayers(); buildGameDom(); layoutScene();
     openReady();
   }
@@ -412,7 +479,10 @@
   $('#ready-auto').addEventListener('click', () => { readyAuto = !readyAuto; updReadyUi(); if (readyAuto && readyState.every(Boolean) && !readyStarting) { readyStarting = true; setTimeout(beginCountdown, 500); } });
   $('#btn-again').addEventListener('click', playAgain);
   $('#btn-home').addEventListener('click', goHome);
+  $('#btn-board-pod').addEventListener('click', () => Platform.openBoard(G && G.code));
   document.addEventListener('pointerdown', () => SFX.init(), { once: true });
+  { const uc = new URLSearchParams(location.search).get('code'); if (uc && /^\d{5}$/.test(uc)) { CFG.bank = 'code'; CFG.code = uc; saveCfg(); renderHome(); } }
+  if (CFG.bank === 'code' && /^\d{5}$/.test(CFG.code || '')) checkCode(CFG.code);
 
   // 測試／除錯用
   window.__bz = { get G() { return G; }, CFG, answer, startSession, endChallenge, goHome, beginCountdown, timeUp };
