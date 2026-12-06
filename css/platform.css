@@ -69,3 +69,5 @@
 .ans img { max-height: 70%; max-width: 70%; object-fit: contain; border-radius: 10px; background: #fff; padding: 3px; margin-right: 6px; }
 .ans.has-img { flex-direction: column; gap: 4px; }
 .ans.has-img img { max-height: 62%; margin: 0; }
+.pf-check { font-weight: 900; color: #9a3412; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.pf-check input { width: 22px; height: 22px; }

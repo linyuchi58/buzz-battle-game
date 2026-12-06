@@ -206,7 +206,8 @@ const Platform = (() => {
         <div class="pf-row"><label>預設人數</label>${seg('cfg-n', [2, 3, 4], c.bz.n, v => `${v} 人`)}</div>
         <div class="pf-row"><label>預設題數</label>${seg('cfg-qn', [5, 10, 15, 20], c.bz.qn, v => `${v} 題`)}</div>
         <div class="pf-row"><label>每題秒數</label>${seg('cfg-qt', [8, 10, 15, 20], c.bz.qt, v => `${v} 秒`)}</div>
-        <p class="pf-note">學生輸入這個代碼時會自動套用；上台前在首頁還是可以臨時改。</p></div>
+        <div class="pf-row"><label class="pf-check"><input type="checkbox" id="cfg-list-home" ${S.cfg.raw && S.cfg.raw.listOnHome === true ? 'checked' : ''}> 🔥 公開這組代碼：列在首頁「最近大家在玩」和阿集老師的「代碼公開區」</label></div>
+        <p class="pf-note">學生輸入這個代碼時會自動套用人數、題數、秒數；上台前在首頁還是可以臨時改。公開後其他老師也能直接用這組題目（預設不公開）。</p></div>
       <div class="pf-sec"><h3>❓ 題目（每題抽 1 個正確＋3 個錯誤變成 4 選 1）</h3>
         <div class="pf-tablewrap"><table class="pf-table"><thead><tr><th style="width:36px">#</th><th style="width:28%">題目</th><th>✅ 正確答案</th><th>❌ 錯誤答案</th><th style="width:44px"></th></tr></thead>
         <tbody id="task-tbody">${c.tasks.map(taskRowHtml).join('')}</tbody></table></div>
@@ -259,7 +260,7 @@ const Platform = (() => {
     if (!tasks.length) { toast('⚠️ 至少要有 1 題！'); return; }
     if (bad >= 0) { toast(`⚠️ 第 ${bad + 1} 題的題目、正確答案、錯誤答案都要填`); return; }
     const pickOn = (id, d) => +((document.querySelector(`#${id} .on`) || {}).dataset?.v || d);
-    const out = Object.assign({}, S.cfg.raw || {}, { title: ($('cfg-title').value || '').trim() || '我的搶答題庫', tasks, bz: { n: pickOn('cfg-n', 2), qn: pickOn('cfg-qn', 10), qt: pickOn('cfg-qt', 10) } });
+    const out = Object.assign({}, S.cfg.raw || {}, { title: ($('cfg-title').value || '').trim() || '我的搶答題庫', tasks, bz: { n: pickOn('cfg-n', 2), qn: pickOn('cfg-qn', 10), qt: pickOn('cfg-qt', 10) }, listOnHome: $('cfg-list-home').checked, gameType: 'buzz' });
     delete out.roomPin; delete out.teacherPin; delete out.teacherPass;
     try {
       const d = await gasPost({ action: 'saveRoomConfig', roomCode: S.code, teacherPin: S.pin, teacherPass: S.teacherPass, config: out });
