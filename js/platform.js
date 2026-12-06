@@ -5,7 +5,7 @@
 // ・00000 是公開代碼（預設題庫）；其他代碼一定要讀到老師的題庫，絕不退回預設題庫
 // =====================================================================
 const Platform = (() => {
-  const GAS_URL = "";   // ← 搶答大擂台專用 Code.gs 部署網址（部署後填入）
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbyq_Ml5QbApyvPNBm4Jo8UI37sRgOOtzCMQOCHviXGATWD71v39CGiUvLkN-hLd0Q/exec";   // 搶答大擂台專用 Code.gs v3.4
   const BALLOON_GAS_URL = "https://script.google.com/macros/s/AKfycbzM3SN_KA-2oF7bzs5A5eSV2EkLcL9YxRIhzPU0Rhd6QifLIJbxlf6FeIPT6YVb8skk/exec";   // 匯入氣球拍拍題目用（唯讀）
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
