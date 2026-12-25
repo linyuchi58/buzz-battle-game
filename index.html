@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
-<link rel="stylesheet" href="css/game.css?v=1.3">
-<link rel="stylesheet" href="css/platform.css?v=1.3">
+<link rel="stylesheet" href="css/game.css?v=1.4">
+<link rel="stylesheet" href="css/platform.css?v=1.4">
 </head>
 <body>
 <canvas id="bg"></canvas>
@@ -153,12 +153,232 @@
   <div id="admin-panel-diag" class="pf-panel" style="display:none"></div>
 </div></div>
 <div id="toast"></div>
-<div class="ver">搶答大擂台 v1.3</div>
+<div class="ver">搶答大擂台 v1.4</div>
 
-<script src="js/audio.js?v=1.3"></script>
-<script src="js/scene.js?v=1.3"></script>
-<script src="js/banks.js?v=1.3"></script>
-<script src="js/platform.js?v=1.3"></script>
-<script src="js/game.js?v=1.3"></script>
+<script src="js/audio.js?v=1.4"></script>
+<script src="js/scene.js?v=1.4"></script>
+<script src="js/banks.js?v=1.4"></script>
+<script src="js/platform.js?v=1.4"></script>
+<script src="js/game.js?v=1.4"></script>
+<script>window.XCOPY_CFG={repo:"buzz-battle-game",name:"搶答大擂台",selfRe:/搶答|擂台|buzz/i,anchorSel:"#btn-save-cfg",getSession:()=>({teacherPass:Platform._S.teacherPass,roomCode:Platform._S.code}),save:()=>Platform.saveCfg()};</script>
+<!-- XCOPY START v1.0 （一鍵複製題庫到其他遊戲；由 Claude 統一維護，請勿手動修改此區塊） -->
+<style>
+.xc-btn{background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;border:none;border-radius:10px;font-weight:900;font-size:15px;padding:8px 16px;cursor:pointer;margin:0 0 0 8px;box-shadow:0 3px 0 #4834d4;font-family:inherit}
+.xc-btn:hover{filter:brightness(1.08)}
+#xc-overlay{position:fixed;inset:0;background:rgba(20,24,40,.62);z-index:2147483000;display:none;align-items:center;justify-content:center;padding:12px;font-family:inherit}
+#xc-overlay.show{display:flex}
+#xc-box{background:#fff;border-radius:18px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 18px 50px rgba(0,0,0,.35);color:#2d3436;text-align:left}
+#xc-box h3{margin:0 0 6px;font-size:21px;color:#4834d4;border:none;padding:0}
+#xc-box .xc-sub{font-size:13.5px;color:#636e72;line-height:1.6;margin-bottom:10px}
+#xc-box .xc-src{background:#f1f0ff;border-radius:10px;padding:8px 12px;font-weight:800;margin-bottom:10px;font-size:15px}
+#xc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:8px 0 12px}
+.xc-item{display:flex;align-items:center;gap:8px;border:2px solid #dfe6e9;border-radius:12px;padding:8px 10px;cursor:pointer;font-weight:800;font-size:15px;user-select:none;background:#fff}
+.xc-item input{width:20px;height:20px;accent-color:#6c5ce7;flex:none}
+.xc-item.on{border-color:#6c5ce7;background:#f4f2ff}
+.xc-item.dis{opacity:.45;cursor:not-allowed;font-weight:600}
+.xc-item small{display:block;font-size:11.5px;color:#888;font-weight:600}
+.xc-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.xc-go{background:#00b894;color:#fff;border:none;border-radius:12px;font-size:17px;font-weight:900;padding:10px 22px;cursor:pointer;box-shadow:0 3px 0 #00876a;font-family:inherit}
+.xc-go:disabled{background:#b2bec3;box-shadow:none;cursor:wait}
+.xc-ghost{background:#f1f2f6;color:#2d3436;border:none;border-radius:10px;font-size:14px;font-weight:800;padding:8px 14px;cursor:pointer;font-family:inherit}
+#xc-msg{margin-top:10px;font-size:14.5px;line-height:1.7}
+#xc-msg .xc-line{padding:6px 10px;border-radius:8px;background:#f8f9fa;margin:4px 0}
+#xc-msg a{color:#0984e3;font-weight:900;margin-left:6px}
+.xc-spin{display:inline-block;width:16px;height:16px;border:3px solid #a29bfe;border-top-color:transparent;border-radius:50%;animation:xcspin .8s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes xcspin{to{transform:rotate(360deg)}}
+</style>
+<div id="xc-overlay" role="dialog" aria-modal="true">
+  <div id="xc-box">
+    <h3>📤 一鍵複製到其他遊戲</h3>
+    <div class="xc-sub">把這個代碼的題目（含題庫名稱、秒數、速度等設定）複製到勾選的遊戲，學生用<b>同一個代碼</b>就能玩不同遊戲。<br>
+      ・會<b>先自動儲存</b>您目前編輯的題庫，再開始複製。<br>
+      ・目標遊戲裡如果已有您自己的同號代碼 → 直接更新題目（不扣額度）；沒有 → 新建代碼（扣該遊戲 1 組額度；號碼被別人用走時會自動換號）。</div>
+    <div class="xc-src" id="xc-src">來源代碼：—</div>
+    <div class="xc-row">
+      <b>勾選要複製過去的遊戲：</b>
+      <span><button class="xc-ghost" type="button" id="xc-all">全選</button> <button class="xc-ghost" type="button" id="xc-none">全不選</button></span>
+    </div>
+    <div id="xc-list"><div><span class="xc-spin"></span>正在讀取遊戲清單…</div></div>
+    <div class="xc-row">
+      <button class="xc-ghost" type="button" id="xc-close">關閉</button>
+      <button class="xc-go" type="button" id="xc-go" disabled>🚀 開始複製</button>
+    </div>
+    <div id="xc-msg"></div>
+  </div>
+</div>
+<script>
+(function () {
+  const XC_VER = '1.0';
+  const HUB_URL = "https://script.google.com/macros/s/AKfycby7-7iDeLAJprJ5tYkvus3POQIYRstH72t6pg_mpR9_TKY6MHoHR7gnfNG3fEOJvLEL/exec";
+  const CFG = window.XCOPY_CFG || {};
+  const SELF_REPO = CFG.repo || (location.pathname.split('/').filter(Boolean)[0] || '');
+  let games = null, selfGame = null, busy = false;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const sess = () => { if (typeof CFG.getSession === 'function') return CFG.getSession(); return (typeof adminSession !== 'undefined' && adminSession) ? adminSession : (window.adminSession || null); };
+
+  async function hubGet(qs) {
+    const res = await fetch(`${HUB_URL}?${qs}&t=${Date.now()}`, { method: 'GET', credentials: 'omit', redirect: 'follow' });
+    return res.json();
+  }
+  async function hubPost(body) {
+    const res = await fetch(HUB_URL, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    return res.json();
+  }
+
+  function isSelf(g) {
+    if (SELF_REPO && g.playUrl && g.playUrl.indexOf('/' + SELF_REPO) >= 0) return true;
+    if (CFG.selfRe && CFG.selfRe.test(g.gameId + '_' + g.gameName)) return true;
+    return false;
+  }
+
+  async function loadGames() {
+    if (games) return games;
+    let list = [];
+    try {
+      const d = await hubGet('action=listCopyTargets');
+      if (d && Array.isArray(d.games)) list = d.games;
+    } catch (e) {}
+    if (!list.length) {   // 舊版總控台（v7.8 以前）：改用 queryMyStatus 取得遊戲清單
+      const s = sess();
+      const d = await hubGet('action=queryMyStatus&queryKey=' + encodeURIComponent((s && s.teacherPass) || ''));
+      if (d && Array.isArray(d.gamesUsage)) list = d.gamesUsage.map(g => ({ gameId: g.gameId, gameName: g.gameName, quizType: g.quizType, playUrl: '', icon: '' }));
+      else throw new Error((d && d.message) || '讀不到遊戲清單');
+    }
+    games = list;
+    selfGame = list.find(isSelf) || null;
+    return list;
+  }
+
+  function guessIcon(g) {
+    if (g.icon) return g.icon;
+    const k = g.gameId + g.gameName;
+    const m = [[/搶答|擂台|buzz/i, '🏟️'], [/分類|拖曳|sort|drag/i, '🗂️'], [/氣球|balloon/i, '🎈'], [/碰碰車|bumper/i, '🏎️'], [/迷宮|maze/i, '🚀'], [/扭蛋|gacha/i, '🥚'], [/地鼠|whack/i, '🔨'], [/青蛙|frog/i, '🐸'], [/漢堡|burger/i, '🍔'], [/雷射|defense/i, '🧮'], [/列車|接龍|sentence/i, '🚂']];
+    for (const [re, ic] of m) if (re.test(k)) return ic;
+    return '🎮';
+  }
+
+  function renderList() {
+    const box = $('xc-list');
+    const others = games.filter(g => g !== selfGame);
+    if (!others.length) { box.innerHTML = '<div>（目前沒有其他已註冊的遊戲）</div>'; return; }
+    box.innerHTML = others.map((g, i) => {
+      const special = g.quizType === 'SPECIAL';
+      return `<label class="xc-item${special ? ' dis' : ''}" data-i="${i}">
+        <input type="checkbox" ${special ? 'disabled' : ''} value="${esc(g.gameId)}">
+        <span>${guessIcon(g)} ${esc(g.gameName)}${special ? '<small>題型不同，無法複製</small>' : ''}</span></label>`;
+    }).join('');
+    box.querySelectorAll('input[type=checkbox]').forEach(cb => cb.addEventListener('change', syncOn));
+    syncOn();
+  }
+  function syncOn() {
+    let n = 0;
+    $('xc-list').querySelectorAll('.xc-item').forEach(l => { const on = l.querySelector('input').checked; l.classList.toggle('on', on); if (on) n++; });
+    $('xc-go').disabled = busy || n === 0;
+    $('xc-go').textContent = n ? `🚀 開始複製到 ${n} 款遊戲` : '🚀 開始複製';
+  }
+  function setAll(v) { $('xc-list').querySelectorAll('input:not(:disabled)').forEach(cb => cb.checked = v); syncOn(); }
+
+  function chooseSelfUI() {
+    // 找不到「這款遊戲」在總控台的登記名稱時，讓老師指定一次（記在這台裝置）
+    const saved = (() => { try { return localStorage.getItem('xc_self_' + SELF_REPO); } catch (e) { return null; } })();
+    if (saved) { selfGame = games.find(g => g.gameId === saved) || null; if (selfGame) return true; }
+    $('xc-list').innerHTML = `<div style="grid-column:1/-1">⚠️ 系統認不出「這款遊戲」在總控台的登記名稱，請點一下哪一個是<b>目前這款遊戲</b>（只需選一次）：</div>` +
+      games.map(g => `<button type="button" class="xc-ghost" data-self="${esc(g.gameId)}">${guessIcon(g)} ${esc(g.gameName)}</button>`).join('');
+    $('xc-list').querySelectorAll('[data-self]').forEach(b => b.addEventListener('click', () => {
+      selfGame = games.find(g => g.gameId === b.dataset.self);
+      try { localStorage.setItem('xc_self_' + SELF_REPO, selfGame.gameId); } catch (e) {}
+      renderList();
+    }));
+    return false;
+  }
+
+  async function open() {
+    const s = sess();
+    $('xc-msg').innerHTML = '';
+    $('xc-overlay').classList.add('show');
+    if (!s || !s.teacherPass) {
+      $('xc-src').textContent = '來源代碼：—';
+      $('xc-list').innerHTML = '<div style="grid-column:1/-1">🔑 請先用<b>教師通行碼</b>登入後台並開啟您的代碼，才能一鍵複製。</div>';
+      $('xc-go').disabled = true; return;
+    }
+    const code = String(s.roomCode || '').padStart(5, '0');
+    if (!s.roomCode || code === '00000') {
+      $('xc-src').textContent = '來源代碼：—';
+      $('xc-list').innerHTML = '<div style="grid-column:1/-1">📌 請先開啟（或新增）一個您自己的挑戰代碼，自學代碼 00000 不能複製。</div>';
+      $('xc-go').disabled = true; return;
+    }
+    $('xc-src').innerHTML = `來源代碼：<span style="color:#e74c3c">[${esc(code)}]</span>　（${esc(CFG.name || document.title)}）`;
+    if (!games) $('xc-list').innerHTML = '<div><span class="xc-spin"></span>正在讀取遊戲清單…</div>';
+    try {
+      await loadGames();
+      if (!selfGame && !chooseSelfUI()) return;
+      renderList();
+    } catch (e) {
+      $('xc-list').innerHTML = `<div style="grid-column:1/-1">❌ 讀取遊戲清單失敗：${esc(e.message || e)}<br>請確認網路後再按一次「📤 一鍵複製到其他遊戲」。</div>`;
+    }
+  }
+  function close() { if (!busy) $('xc-overlay').classList.remove('show'); }
+
+  async function go() {
+    const s = sess(); if (!s || busy || !selfGame) return;
+    const targets = [...$('xc-list').querySelectorAll('input:checked')].map(cb => cb.value);
+    if (!targets.length) return;
+    busy = true; syncOn();
+    const msg = $('xc-msg');
+    msg.innerHTML = '<div class="xc-line"><span class="xc-spin"></span>① 正在儲存目前題庫…</div>';
+    let saved = true;
+    try {
+      if (typeof CFG.save === 'function') saved = await CFG.save();
+      else if (typeof saveRoomConfigToCloud === 'function') await saveRoomConfigToCloud();
+    } catch (e) {}
+    if (saved === false) { msg.innerHTML = '<div class="xc-line">⚠️ 題庫沒有儲存成功（請看畫面上方的提示修正後再試），這次沒有複製。</div>'; busy = false; syncOn(); return; }
+    msg.innerHTML = `<div class="xc-line"><span class="xc-spin"></span>② 正在複製到 ${targets.length} 款遊戲（約 10～40 秒，請勿關閉）…</div>`;
+    try {
+      const d = await hubPost({ action: 'copyBumperQuizToGames', passCode: s.teacherPass, sourceGameId: selfGame.gameId, sourceRoomCode: String(s.roomCode).padStart(5, '0'), targetGameIds: targets, customSettings: null });
+      if (d.status !== 'success') { msg.innerHTML = `<div class="xc-line">${esc(d.message || '複製失敗')}</div>`; }
+      else {
+        const lines = (d.report || []).map(line => {
+          let link = '';
+          const g = games.find(x => line.indexOf('【' + x.gameName + '】') >= 0);
+          const m = line.match(/\[(\d{5})\]/);
+          if (g && g.playUrl && m && /^(✅|🎉)/.test(line)) link = `<a href="${esc(g.playUrl)}?code=${m[1]}" target="_blank" rel="noopener">▶ 開啟</a>`;
+          return `<div class="xc-line">${esc(line)}${link}</div>`;
+        }).join('');
+        msg.innerHTML = `<div class="xc-line" style="background:#e8fff5;font-weight:900">${esc(d.message || '完成')}</div>${lines}`;
+      }
+    } catch (e) {
+      msg.innerHTML = '<div class="xc-line">❌ 網路連線失敗，請稍後再試一次（已建立的代碼不會重複扣額度：同號代碼會改成更新）。</div>';
+    }
+    busy = false; syncOn();
+  }
+
+  function inject() {
+    const panel = document.getElementById(CFG.panelId || 'admin-panel-tasks');
+    if (!panel || panel.querySelector('.xc-btn')) return;
+    const saveBtn = CFG.anchorSel ? panel.querySelector(CFG.anchorSel) : panel.querySelector('button[onclick*="saveRoomConfigToCloud"]');
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'xc-btn'; b.textContent = '📤 一鍵複製到其他遊戲';
+    b.title = '把這個代碼的題目直接複製到其他遊戲（不用另外登入題庫平台）';
+    b.addEventListener('click', open);
+    if (saveBtn && saveBtn.parentNode) saveBtn.parentNode.insertBefore(b, saveBtn.nextSibling);
+    else panel.insertBefore(b, panel.firstChild);
+  }
+
+  $('xc-close').addEventListener('click', close);
+  $('xc-overlay').addEventListener('click', e => { if (e.target.id === 'xc-overlay') close(); });
+  $('xc-all').addEventListener('click', () => setAll(true));
+  $('xc-none').addEventListener('click', () => setAll(false));
+  $('xc-go').addEventListener('click', go);
+  window.XCOPY = { open, ver: XC_VER };
+  function boot() {
+    inject();
+    const panel = document.getElementById(CFG.panelId || 'admin-panel-tasks');
+    if (panel && window.MutationObserver) new MutationObserver(() => { if (!panel.querySelector('.xc-btn')) inject(); }).observe(panel, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+<!-- XCOPY END -->
 </body>
 </html>

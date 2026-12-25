@@ -257,16 +257,16 @@ const Platform = (() => {
     collectTasks();
     const tasks = S.cfg.tasks.filter(t => t.task || t.correct.length || t.wrong.length);
     const bad = tasks.findIndex(t => !t.task || !t.correct.length || !t.wrong.length);
-    if (!tasks.length) { toast('⚠️ 至少要有 1 題！'); return; }
-    if (bad >= 0) { toast(`⚠️ 第 ${bad + 1} 題的題目、正確答案、錯誤答案都要填`); return; }
+    if (!tasks.length) { toast('⚠️ 至少要有 1 題！'); return false; }
+    if (bad >= 0) { toast(`⚠️ 第 ${bad + 1} 題的題目、正確答案、錯誤答案都要填`); return false; }
     const pickOn = (id, d) => +((document.querySelector(`#${id} .on`) || {}).dataset?.v || d);
     const out = Object.assign({}, S.cfg.raw || {}, { title: ($('cfg-title').value || '').trim() || '我的搶答題庫', tasks, bz: { n: pickOn('cfg-n', 2), qn: pickOn('cfg-qn', 10), qt: pickOn('cfg-qt', 10) }, listOnHome: $('cfg-list-home').checked, gameType: 'buzz' });
     delete out.roomPin; delete out.teacherPin; delete out.teacherPass;
     try {
       const d = await gasPost({ action: 'saveRoomConfig', roomCode: S.code, teacherPin: S.pin, teacherPass: S.teacherPass, config: out });
-      if (d.status === 'success') { S.cfg = { title: out.title, tasks, bz: out.bz, raw: out }; redrawTasks(); toast('✅ 已儲存！學生下次輸入代碼就會用新題目'); }
-      else toast(d.message || '儲存失敗');
-    } catch (e) { showConnError('（儲存題庫連線失敗）'); }
+      if (d.status === 'success') { S.cfg = { title: out.title, tasks, bz: out.bz, raw: out }; redrawTasks(); toast('✅ 已儲存！學生下次輸入代碼就會用新題目'); return true; }
+      toast(d.message || '儲存失敗'); return false;
+    } catch (e) { showConnError('（儲存題庫連線失敗）'); return false; }
   }
   async function loadRecords() {
     const p = $('admin-panel-records'); p.innerHTML = '<div class="pf-sec">☁️ 正在讀取成績…</div>';
@@ -336,5 +336,5 @@ const Platform = (() => {
   }
   document.addEventListener('DOMContentLoaded', bind);
 
-  return { ready, loadRoom, markPlayed, uploadBatch, openBoard, boardRows, openTeacher, showConnError, loadRecentCodes, rememberCode, optView, stripZy, _S: S, _gasUrl: () => GAS_URL };
+  return { ready, loadRoom, markPlayed, uploadBatch, openBoard, boardRows, openTeacher, showConnError, loadRecentCodes, rememberCode, optView, stripZy, _S: S, saveCfg, _gasUrl: () => GAS_URL };
 })();
