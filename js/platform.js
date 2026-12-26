@@ -162,7 +162,7 @@ const Platform = (() => {
     const code = ($('create-code').value || '').replace(/\D/g, '');
     if (code.length !== 5) { toast('⚠️ 請輸入完整的 5 位數字代碼！'); return; }
     if (code === '00000') { toast('⚠️ 00000 是公開代碼，請換一組'); return; }
-    const pin = $('create-pin').value.trim(); if (!pin) { toast('⚠️ 請設定管理密碼！'); return; }
+    let pin = $('create-pin').value.trim(); if (!pin) pin = 'z' + Math.random().toString(36).slice(2, 9);   // 不填共用密碼：自動產生（本人用教師通行碼就能維護）
     const cfg = defaultCfg();
     try {
       const d = await gasPost({ action: 'createNewRoom', roomCode: code, teacherPin: pin, teacherPass: S.teacherPass, config: cfg });
