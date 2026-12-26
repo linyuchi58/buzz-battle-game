@@ -165,7 +165,7 @@
 <script src="js/platform.js?v=1.6"></script>
 <script src="js/game.js?v=1.6"></script>
 <script>window.XCOPY_CFG={repo:"buzz-battle-game",name:"搶答大擂台",selfRe:/搶答|擂台|buzz/i,anchorSel:"#btn-save-cfg",getSession:()=>({teacherPass:Platform._S.teacherPass,roomCode:Platform._S.code}),save:()=>Platform.saveCfg(),precheck:()=>Platform.precheck(),isEmpty:()=>!Platform._S.cfg||!Platform._S.cfg.tasks.some(t=>t.task)};</script>
-<!-- XCOPY START v1.2 （一鍵複製題庫到其他遊戲；由 Claude 統一維護，請勿手動修改此區塊） -->
+<!-- XCOPY START v1.3 （一鍵複製題庫到其他遊戲；由 Claude 統一維護，請勿手動修改此區塊） -->
 <style>
 .xc-btn{background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;border:none;border-radius:10px;font-weight:900;font-size:15px;padding:8px 16px;cursor:pointer;margin:0 0 0 8px;box-shadow:0 3px 0 #4834d4;font-family:inherit}
 .xc-btn:hover{filter:brightness(1.08)}
@@ -224,7 +224,9 @@
 </div>
 <script>
 (function () {
-  const XC_VER = '1.2';
+  const XC_VER = '1.3';
+  // 題型完全不同的遊戲（拖曳分類、句子接龍、心算雷射戰…）不列入複製清單
+  const EXCL = /分類|拖曳|drag|sort|接龍|列車|sentence|word ?express/i;
   const GEM_URL = (window.XCOPY_CFG && window.XCOPY_CFG.gem) || 'https://gemini.google.com/gem/1xGeE_rij5N9Ycmymlxzhc6tWkkGG0cqn?usp=sharing';   // 各遊戲可指定專用的出題 GEM
   let saveMode = false, declined = {};
   const HUB_URL = "https://script.google.com/macros/s/AKfycby7-7iDeLAJprJ5tYkvus3POQIYRstH72t6pg_mpR9_TKY6MHoHR7gnfNG3fEOJvLEL/exec";
@@ -282,7 +284,7 @@
 
   function renderList() {
     const box = $('xc-list');
-    const others = games.filter(g => g !== selfGame);
+    const others = games.filter(g => g !== selfGame && g.quizType !== 'SPECIAL' && !EXCL.test(g.gameId + '_' + g.gameName));
     if (!others.length) { box.innerHTML = '<div>（目前沒有其他已註冊的遊戲）</div>'; return; }
     box.innerHTML = others.map((g, i) => {
       const special = g.quizType === 'SPECIAL';
@@ -392,6 +394,7 @@
   }
 
   function inject() {
+    if (CFG.noCopy) return;   // 題型不同的遊戲：不提供複製到其他遊戲
     const panel = document.getElementById(CFG.panelId || 'admin-panel-tasks');
     if (!panel || panel.querySelector('.xc-btn')) return;
     const saveBtn = CFG.anchorSel ? panel.querySelector(CFG.anchorSel) : panel.querySelector('button[onclick*="saveRoomConfigToCloud"]');
@@ -437,7 +440,7 @@
   const SAVE_SEL = CFG.anchorSel || 'button[onclick*="saveRoomConfigToCloud"]';
   document.addEventListener('click', (e) => {
     const btn = e.target && e.target.closest && e.target.closest(SAVE_SEL);
-    if (!btn || btn.dataset.xcBypass) return;
+    if (!btn || btn.dataset.xcBypass || CFG.noCopy) return;
     const s = sess(); if (!s || !s.teacherPass || !curCode() || curCode() === '00000') return;
     if (isDone() || declined[curCode()]) return;
     if (precheck() === false) { e.preventDefault(); e.stopImmediatePropagation(); return; }
