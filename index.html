@@ -165,7 +165,7 @@
 <script src="js/platform.js?v=1.6"></script>
 <script src="js/game.js?v=1.6"></script>
 <script>window.XCOPY_CFG={repo:"buzz-battle-game",name:"搶答大擂台",selfRe:/搶答|擂台|buzz/i,anchorSel:"#btn-save-cfg",getSession:()=>({teacherPass:Platform._S.teacherPass,roomCode:Platform._S.code}),save:()=>Platform.saveCfg(),precheck:()=>Platform.precheck(),isEmpty:()=>!Platform._S.cfg||!Platform._S.cfg.tasks.some(t=>t.task)};</script>
-<!-- XCOPY START v1.1 （一鍵複製題庫到其他遊戲；由 Claude 統一維護，請勿手動修改此區塊） -->
+<!-- XCOPY START v1.2 （一鍵複製題庫到其他遊戲；由 Claude 統一維護，請勿手動修改此區塊） -->
 <style>
 .xc-btn{background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;border:none;border-radius:10px;font-weight:900;font-size:15px;padding:8px 16px;cursor:pointer;margin:0 0 0 8px;box-shadow:0 3px 0 #4834d4;font-family:inherit}
 .xc-btn:hover{filter:brightness(1.08)}
@@ -224,8 +224,8 @@
 </div>
 <script>
 (function () {
-  const XC_VER = '1.1';
-  const GEM_URL = 'https://gemini.google.com/gem/1xGeE_rij5N9Ycmymlxzhc6tWkkGG0cqn?usp=sharing';
+  const XC_VER = '1.2';
+  const GEM_URL = (window.XCOPY_CFG && window.XCOPY_CFG.gem) || 'https://gemini.google.com/gem/1xGeE_rij5N9Ycmymlxzhc6tWkkGG0cqn?usp=sharing';   // 各遊戲可指定專用的出題 GEM
   let saveMode = false, declined = {};
   const HUB_URL = "https://script.google.com/macros/s/AKfycby7-7iDeLAJprJ5tYkvus3POQIYRstH72t6pg_mpR9_TKY6MHoHR7gnfNG3fEOJvLEL/exec";
   const CFG = window.XCOPY_CFG || {};
@@ -416,7 +416,7 @@
     let g = panel.querySelector('.xc-gem');
     if (!g) {
       g = document.createElement('div'); g.className = 'xc-gem';
-      g.innerHTML = `<span style="flex:1;min-width:240px">🤖 <b>還沒有題目？</b>點右邊按鈕打開「課堂桌遊題目生成器」，<b>上傳教材（課本照片、講義、PDF）或輸入關鍵字</b>，AI 會產生題目；把產生的題目整段複製，貼到下方「一鍵快貼題庫」就完成了。</span><a class="xc-gem-go" href="${GEM_URL}" target="_blank" rel="noopener">✨ 打開 AI 出題小幫手</a>`;
+      g.innerHTML = `<span style="flex:1;min-width:240px">🤖 <b>還沒有題目？</b>點右邊按鈕打開「${CFG.gemName || '課堂桌遊題目生成器'}」，<b>上傳教材（課本照片、講義、PDF）或輸入關鍵字</b>，AI 會產生題目；把產生的題目整段複製，貼到下方「一鍵快貼題庫」就完成了。</span><a class="xc-gem-go" href="${GEM_URL}" target="_blank" rel="noopener">✨ 打開 AI 出題小幫手</a>`;
       const head = CFG.gemAfterSel ? panel.querySelector(CFG.gemAfterSel) : null;
       if (head && head.parentNode) head.parentNode.insertBefore(g, head.nextSibling); else panel.insertBefore(g, panel.firstChild);
     }
