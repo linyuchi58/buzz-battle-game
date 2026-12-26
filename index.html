@@ -253,7 +253,7 @@
   function guessIcon(g) {
     if (g.icon) return g.icon;
     const k = g.gameId + g.gameName;
-    const m = [[/搶答|擂台|buzz/i, '🏟️'], [/分類|拖曳|sort|drag/i, '🗂️'], [/氣球|balloon/i, '🎈'], [/碰碰車|bumper/i, '🏎️'], [/迷宮|maze/i, '🚀'], [/扭蛋|gacha/i, '🥚'], [/地鼠|whack/i, '🔨'], [/青蛙|frog/i, '🐸'], [/漢堡|burger/i, '🍔'], [/雷射|defense/i, '🧮'], [/列車|接龍|sentence/i, '🚂']];
+    const m = [[/遊樂場|arcade/i, '🎪'], [/搶答|擂台|buzz/i, '🏟️'], [/分類|拖曳|sort|drag/i, '🗂️'], [/氣球|balloon/i, '🎈'], [/碰碰車|bumper/i, '🏎️'], [/迷宮|maze/i, '🚀'], [/扭蛋|gacha/i, '🥚'], [/地鼠|whack/i, '🔨'], [/青蛙|frog/i, '🐸'], [/漢堡|burger/i, '🍔'], [/雷射|defense/i, '🧮'], [/列車|接龍|sentence/i, '🚂']];
     for (const [re, ic] of m) if (re.test(k)) return ic;
     return '🎮';
   }
