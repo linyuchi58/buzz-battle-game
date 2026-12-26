@@ -183,3 +183,26 @@ button { font-family: inherit; cursor: pointer; }
 #podium .cf { position: absolute; top: -20px; z-index: 0; border-radius: 2px; animation: cfFall linear infinite; pointer-events: none; }
 @keyframes cfFall { 0% { transform: translateY(-5vh) rotate(0); } 100% { transform: translateY(110vh) rotate(var(--r)); } }
 #podium > *:not(.cf) { position: relative; z-index: 1; }
+
+/* ---------- 首頁下方：排行榜／教師後台（矮個子老師也按得到） ---------- */
+.home-bottom { display: flex; justify-content: center; gap: 12px; margin-top: 1.4vh; }
+.home-bottom .btn-ghost { font-size: clamp(14px, 1.9vh, 19px); padding: .7vh 18px; }
+/* ---------- ㄅㄆㄇ 注音（國字右邊直排） ---------- */
+.zc { display: inline-flex; align-items: center; vertical-align: middle; }
+.zy { display: none; }
+body.zy-on .zy { display: inline-flex; align-items: flex-end; position: relative; margin: 0 .04em 0 .05em; font-size: .3em; line-height: 1.02; font-weight: 700; }
+.zb { display: inline-flex; flex-direction: column; align-items: center; }
+.zy i { font-style: normal; }
+.zy .zt { margin-left: .02em; margin-bottom: .3em; font-size: .95em; }
+.zy .zl { position: absolute; top: -1em; left: 0; right: 0; text-align: center; }
+/* ---------- 老師用的小按鈕 ---------- */
+.ctl-icons { display: flex; gap: .8vw; align-items: center; }
+#btn-zy { font-weight: 900; color: #7c3aed; }
+#btn-zy.off { color: #94a3b8; }
+#ready .r-row { min-height: 14vh; }
+/* 結束鈕改成左右兩側的長條，下半截在畫面 1/4 左右，矮個子老師也按得到；小按鈕放在右側長條旁 */
+#topbar { position: relative; padding-left: calc(1vw + 70px); padding-right: calc(1vw + 70px); }
+#topbar .hold-end { position: absolute; top: 1vh; height: 27vh; width: 62px; padding: 0 4px 1.4vh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; z-index: 6; font-size: clamp(14px, 2vh, 19px); }
+#topbar #end-l { left: .6vw; } #topbar #end-r { right: .6vw; }
+#topbar .ctl-icons { position: absolute; right: calc(.6vw + 70px); top: 16vh; display: grid; grid-template-columns: repeat(2, auto); gap: .8vh .5vw; z-index: 6; }
+.start-row { align-items: center; flex-wrap: wrap; }

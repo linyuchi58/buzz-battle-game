@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
-<link rel="stylesheet" href="css/game.css?v=1.4">
-<link rel="stylesheet" href="css/platform.css?v=1.4">
+<link rel="stylesheet" href="css/game.css?v=1.5">
+<link rel="stylesheet" href="css/platform.css?v=1.5">
 </head>
 <body>
 <canvas id="bg"></canvas>
@@ -16,8 +16,7 @@
 <!-- ================= 首頁 ================= -->
 <section id="home" class="screen active">
   <div class="home-card">
-    <div class="home-top"><button class="btn-ghost sm" id="btn-board-home">🏆 排行榜</button><button class="btn-ghost sm" id="btn-teacher">👩‍🏫 教師後台</button></div>
-    <h1 class="logo"><span class="t">🏟️ 搶答大擂台</span><span class="sub">2～4 位同學同一台觸控螢幕，看誰最快拍對答案！</span></h1>
+        <h1 class="logo"><span class="t">🏟️ 搶答大擂台</span><span class="sub">2～4 位同學同一台觸控螢幕，看誰最快拍對答案！</span></h1>
 
     <div class="row"><span class="lbl">👥 人數</span>
       <div class="chips" id="pc-chips">
@@ -55,12 +54,13 @@
         <button class="tog" id="tog-early">🏁 拉到底／集滿星星就提前獲勝</button>
         <button class="tog" id="tog-sfx">🔊 音效</button>
         <button class="tog" id="tog-music">🎵 背景音樂</button>
+        <button class="tog" id="tog-zy">ㄅㄆㄇ 注音</button>
         <button class="tog" id="tog-tts">🗣️ 唸題目</button>
       </div>
     </div>
     <div class="start-row">
       <button class="btn-ghost" id="btn-fs-home">⛶ 全螢幕</button>
-      <button class="btn-start" id="btn-start">▶️ 開始搶答</button>
+      <button class="btn-start" id="btn-start">▶️ 開始搶答</button><button class="btn-ghost sm" id="btn-board-home">🏆 排行榜</button><button class="btn-ghost sm" id="btn-teacher">👩‍🏫 教師後台</button>
     </div>
   </div>
 </section>
@@ -74,9 +74,12 @@
       <div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" id="timer-fg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="0"/></svg><div class="num" id="timer-num">10</div></div>
     </div>
     <span class="pill" id="mode-pill">🪢 拔河對決</span>
-    <button class="icon-btn" id="btn-sfx" title="音效">🔊</button>
-    <button class="icon-btn" id="btn-music" title="背景音樂">🎵</button>
-    <button class="icon-btn" id="btn-fs" title="全螢幕／離開全螢幕">⛶</button>
+    <div class="ctl-icons">
+      <button class="icon-btn" id="btn-zy" title="顯示／隱藏注音">ㄅ</button>
+      <button class="icon-btn" id="btn-sfx" title="音效">🔊</button>
+      <button class="icon-btn" id="btn-music" title="背景音樂">🎵</button>
+      <button class="icon-btn" id="btn-fs" title="全螢幕／離開全螢幕">⛶</button>
+    </div>
     <button class="hold-end" id="end-r"><span class="fill"></span>⏹ 結束<small>按住 1 秒</small></button>
   </div>
   <div id="qboard"><div class="sign" id="sign"><span class="qtag" id="qtag">第 1 題</span><div class="qtext" id="qtext">準備好了嗎？</div></div></div>
@@ -153,13 +156,14 @@
   <div id="admin-panel-diag" class="pf-panel" style="display:none"></div>
 </div></div>
 <div id="toast"></div>
-<div class="ver">搶答大擂台 v1.4</div>
+<div class="ver">搶答大擂台 v1.5</div>
 
-<script src="js/audio.js?v=1.4"></script>
-<script src="js/scene.js?v=1.4"></script>
-<script src="js/banks.js?v=1.4"></script>
-<script src="js/platform.js?v=1.4"></script>
-<script src="js/game.js?v=1.4"></script>
+<script src="js/zhuyin.js?v=1.5"></script>
+<script src="js/audio.js?v=1.5"></script>
+<script src="js/scene.js?v=1.5"></script>
+<script src="js/banks.js?v=1.5"></script>
+<script src="js/platform.js?v=1.5"></script>
+<script src="js/game.js?v=1.5"></script>
 <script>window.XCOPY_CFG={repo:"buzz-battle-game",name:"搶答大擂台",selfRe:/搶答|擂台|buzz/i,anchorSel:"#btn-save-cfg",getSession:()=>({teacherPass:Platform._S.teacherPass,roomCode:Platform._S.code}),save:()=>Platform.saveCfg()};</script>
 <!-- XCOPY START v1.0 （一鍵複製題庫到其他遊戲；由 Claude 統一維護，請勿手動修改此區塊） -->
 <style>

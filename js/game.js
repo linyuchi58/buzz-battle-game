@@ -7,11 +7,18 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- 設定（記在這台電腦） ----------
-  const CFG = Object.assign({ n: 2, bank: 'code', code: '00000', qn: 10, qt: 10, early: true, tts: false, chars: ['bear', 'bunny', 'cat', 'frog'], names: ['', '', '', ''], paste: '' },
+  const CFG = Object.assign({ n: 2, bank: 'code', code: '00000', qn: 10, qt: 10, early: true, tts: false, zy: false, chars: ['bear', 'bunny', 'cat', 'frog'], names: ['', '', '', ''], paste: '' },
     (() => { try { return JSON.parse(localStorage.getItem('BZ_CFG') || '{}'); } catch (e) { return {}; } })());
   if (CFG.bank === 'prime') CFG.bank = 'code';
   const saveCfg = () => { try { localStorage.setItem('BZ_CFG', JSON.stringify(CFG)); } catch (e) {} };
 
+  function applyZy() {
+    document.body.classList.toggle('zy-on', !!CFG.zy);
+    const b = document.getElementById('btn-zy'); if (b) { b.classList.toggle('off', !CFG.zy); b.title = CFG.zy ? '注音：開（點一下關閉）' : '注音：關（點一下開啟）'; }
+    const t = document.getElementById('tog-zy'); if (t) { t.classList.toggle('on', !!CFG.zy); t.textContent = CFG.zy ? 'ㄅㄆㄇ 注音：開' : 'ㄅㄆㄇ 注音：關'; }
+    setTimeout(() => { try { fitAll(); } catch (e) {} }, 30);
+  }
+  function toggleZy() { CFG.zy = !CFG.zy; saveCfg(); applyZy(); SFX.play.pop(); toast(CFG.zy ? 'ㄅㄆㄇ 已開啟注音' : '🔤 已切換為純國字'); }
   function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms); }
   function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); }
   function overlay(id, on) { $('#' + id).classList.toggle('show', on); }
@@ -99,6 +106,7 @@
     $('#tog-sfx').addEventListener('click', () => { SFX.setSfx(!SFX.sfxOn); SFX.play.pop(); renderHome(); updTopIcons(); });
     $('#tog-music').addEventListener('click', () => { SFX.setMusic(!SFX.musicOn); renderHome(); updTopIcons(); });
     $('#tog-tts').addEventListener('click', () => { CFG.tts = !CFG.tts; saveCfg(); renderHome(); });
+    $('#tog-zy').addEventListener('click', toggleZy);
     $('#btn-fs-home').addEventListener('click', toggleFs);
     $('#btn-start').addEventListener('click', startSession);
     const ci = $('#login-code');
@@ -118,6 +126,7 @@
     roomCache = { code, res, at: Date.now() };
     if (res.ok) {
       setCodeStatus('ok', res.isDefault ? '✅ 公開代碼：預設質數題庫' : `✅ ${res.bank.title}（${res.bank.tasks.length} 種題目）`);
+      if (!res.isDefault) { CFG.zy = !!res.zy; saveCfg(); applyZy(); }
       if (res.bz && !res.isDefault) {   // 老師在後台設定的預設值
         if ([2, 3, 4].includes(+res.bz.n)) CFG.n = +res.bz.n;
         if (+res.bz.qn > 0) CFG.qn = +res.bz.qn;
@@ -262,7 +271,7 @@
     $('#q-progress').textContent = `第 ${G.qi + 1} / ${G.qList.length} 題`;
     $('#qtag').textContent = q.tag || G.title;
     const sign = $('#sign'); sign.classList.remove('pop'); void sign.offsetWidth; sign.classList.add('pop');
-    $('#qtext').textContent = Platform.stripZy(q.text);
+    $('#qtext').innerHTML = Zhuyin.html(q.text);
     const opts = [q.correct, ...q.wrong];
     G.players.forEach(p => {
       p.wrongSet = new Set(); p.frozenUntil = 0; p.el.classList.remove('frozen', 'win'); Scene.setFrozen(p.i, false);
@@ -273,7 +282,7 @@
         b.classList.toggle('has-img', !!v.img);
         const old = b.querySelector('img'); if (old) old.remove();
         if (v.img) { const im = document.createElement('img'); im.src = v.img; im.alt = v.text; im.draggable = false; b.insertBefore(im, b.querySelector('.tx')); }
-        b.querySelector('.tx').textContent = v.text;
+        b.querySelector('.tx').innerHTML = Zhuyin.html(v.zt);
       });
     });
     fitAll();
@@ -473,6 +482,8 @@
   $('#btn-sfx').addEventListener('click', () => { SFX.setSfx(!SFX.sfxOn); updTopIcons(); });
   $('#btn-music').addEventListener('click', () => { SFX.setMusic(!SFX.musicOn); updTopIcons(); });
   $('#btn-fs').addEventListener('click', toggleFs);
+  $('#btn-zy').addEventListener('click', toggleZy);
+  applyZy();
   holdButton($('#end-l'), 1000, endChallenge); holdButton($('#end-r'), 1000, endChallenge);
   holdButton($('#ready-end-l'), 1000, goHome); holdButton($('#ready-end-r'), 1000, goHome);
   holdButton($('#ready-start'), 1000, () => { if (!readyStarting) { readyStarting = true; SFX.play.go(); beginCountdown(); } });
